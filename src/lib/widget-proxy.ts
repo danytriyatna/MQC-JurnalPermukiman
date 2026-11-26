@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getJpInsightServerWidgetTargets } from "@/lib/public-urls";
+import { getJpInsightServerWidgetTargets, isChatJpEnabled } from "@/lib/public-urls";
 
 export const MAX_WIDGET_PROXY_BODY_BYTES = 16_384;
 const UPSTREAM_TIMEOUT_MS = 55_000;
@@ -162,6 +162,12 @@ export async function forwardWidgetChatRequest(
   options: ForwardWidgetOptions = {},
 ): Promise<Response> {
   const env = options.env ?? process.env;
+  if (!isChatJpEnabled(env)) {
+    return NextResponse.json(
+      { error: "Widget chat JP-Insight sedang dinonaktifkan." },
+      { status: 503, headers: { Vary: "Origin", "Cache-Control": "no-store" } },
+    );
+  }
   const originCheck = evaluateSameOriginProxyRequest(request, env);
   if (!originCheck.allowed) {
     return NextResponse.json(

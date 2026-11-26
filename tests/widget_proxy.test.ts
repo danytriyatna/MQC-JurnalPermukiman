@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getJpInsightServerWidgetTargets } from "../src/lib/public-urls";
+import { getJpInsightServerWidgetTargets, isChatJpEnabled } from "../src/lib/public-urls";
 import {
   MAX_WIDGET_PROXY_BODY_BYTES,
   evaluateSameOriginProxyRequest,
@@ -64,6 +64,45 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
     assert.equal(resolveProxyClientIp(req), "203.0.113.10");
   });
 
+  it("treats CHAT_JP as disabled by default and enables only for truthy values", () => {
+    assert.equal(isChatJpEnabled({}), false);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "" }), false);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "false" }), false);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "0" }), false);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "Off" }), false);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "true" }), true);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "1" }), true);
+    assert.equal(isChatJpEnabled({ CHAT_JP: "On" }), true);
+  });
+
+  it("returns 503 without calling upstream when CHAT_JP is unset or false", async () => {
+    let called = false;
+    const mockFetch: typeof fetch = async () => {
+      called = true;
+      return new Response("{}");
+    };
+
+    for (const env of [{}, { CHAT_JP: "false" }] as Array<Record<string, string | undefined>>) {
+      const req = new Request("http://43.133.144.81:3000/api/widget-chat", {
+        method: "POST",
+        headers: {
+          host: "43.133.144.81:3000",
+          origin: "http://43.133.144.81:3000",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ question: "Apa syarat naskah?" }),
+      });
+
+      const res = await forwardWidgetChatRequest(req, {
+        fetchImpl: mockFetch,
+        env,
+        targets: ["http://jp-insight:3000/api/widget/chat"],
+      });
+      assert.equal(res.status, 503);
+      assert.equal(called, false);
+    }
+  });
+
   it("rejects oversized body and empty questions before hitting upstream", async () => {
     let called = false;
     const mockFetch: typeof fetch = async () => {
@@ -82,6 +121,7 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
     });
     const largeRes = await forwardWidgetChatRequest(tooLargeReq, {
       fetchImpl: mockFetch,
+      env: { CHAT_JP: "true" },
       targets: ["http://jp-insight:3000/api/widget/chat"],
     });
     assert.equal(largeRes.status, 413);
@@ -98,6 +138,7 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
     });
     const emptyRes = await forwardWidgetChatRequest(emptyReq, {
       fetchImpl: mockFetch,
+      env: { CHAT_JP: "true" },
       targets: ["http://jp-insight:3000/api/widget/chat"],
     });
     assert.equal(emptyRes.status, 400);
@@ -144,6 +185,7 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
 
     const res = await forwardWidgetChatRequest(req, {
       fetchImpl: mockFetch,
+      env: { CHAT_JP: "true" },
       targets: [
         "http://jp-insight:3000/api/widget/chat",
         "http://43.133.144.81:3001/api/widget/chat",
@@ -176,6 +218,7 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
 
     const res = await forwardWidgetChatRequest(req, {
       fetchImpl: failingFetch,
+      env: { CHAT_JP: "true" },
       targets: ["http://jp-insight:3000/api/widget/chat"],
     });
     assert.equal(res.status, 502);

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/guard";
-import { getJpInsightPublicUrl, getOjsPublicUrl } from "@/lib/public-urls";
+import { getJpInsightPublicUrl, getOjsPublicUrl, isChatJpEnabled } from "@/lib/public-urls";
 import LoginForm from "@/components/auth/LoginForm";
+
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   const session = await getStaffSession();
@@ -11,7 +13,8 @@ export default async function LoginPage() {
   }
 
   const ojsPublicUrl = getOjsPublicUrl();
-  const jpInsightPublicUrl = getJpInsightPublicUrl();
+  const chatJpEnabled = isChatJpEnabled();
+  const jpInsightPublicUrl = chatJpEnabled ? getJpInsightPublicUrl() : "";
 
   return (
     <div className="flex min-h-screen flex-col puskim-canvas">
@@ -73,14 +76,16 @@ export default async function LoginPage() {
                 >
                   Portal OJS ↗
                 </a>
-                <a
-                  href={jpInsightPublicUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
-                >
-                  JP-Insight ↗
-                </a>
+                {chatJpEnabled ? (
+                  <a
+                    href={jpInsightPublicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
+                  >
+                    JP-Insight ↗
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>

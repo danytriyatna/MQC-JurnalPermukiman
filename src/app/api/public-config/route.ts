@@ -3,6 +3,7 @@ import {
   getJpInsightPublicUrl,
   getJpInsightWidgetUrl,
   getOjsPublicUrl,
+  isChatJpEnabled,
 } from "@/lib/public-urls";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export async function GET() {
       ojsPublicUrl: getOjsPublicUrl(),
       jpInsightPublicUrl: getJpInsightPublicUrl(),
       jpInsightWidgetUrl: getJpInsightWidgetUrl(),
+      chatJpEnabled: isChatJpEnabled(),
     },
     {
       headers: {

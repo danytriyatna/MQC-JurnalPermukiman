@@ -5,6 +5,17 @@ import fs from "node:fs";
  * tetap portabel di lokal (localhost) maupun di VPS (http://<IP>:<PORT> / HTTPS).
  */
 
+/**
+ * Mengecek apakah fitur widget chat & tautan JP-Insight diaktifkan melalui env CHAT_JP (default: false).
+ */
+export function isChatJpEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const raw = env.CHAT_JP?.trim().replace(/^["']|["']$/g, "").toLowerCase();
+  if (!raw) return false;
+  return raw === "1" || raw === "true" || raw === "on" || raw === "yes";
+}
+
 export function getOjsPublicUrl(): string {
   return process.env.OJS_PUBLIC_URL?.trim() || "http://localhost:8000/index.php/JP";
 }
