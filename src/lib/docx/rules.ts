@@ -68,13 +68,20 @@ function twipsToMm(twips: number): number {
   return Math.round((twips * 25.4) / 1440);
 }
 
+const ALIGNMENT_LABELS: Record<NonNullable<ResolvedFormat["alignment"]>, string> = {
+  left: "rata kiri",
+  center: "rata tengah",
+  right: "rata kanan",
+  both: "rata kiri-kanan (justified)",
+};
+
 function formatSummary(format: ResolvedFormat): string {
   const parts = [format.fontAscii ?? "?"];
   if (format.sizeHalfPt) parts.push(`${format.sizeHalfPt / 2}pt`);
   if (format.bold) parts.push("bold");
   if (format.italic) parts.push("italic");
   if (format.caps) parts.push("ALL CAPS");
-  if (format.alignment) parts.push(`align:${format.alignment}`);
+  if (format.alignment) parts.push(ALIGNMENT_LABELS[format.alignment]);
   return parts.join(", ");
 }
 
@@ -468,16 +475,17 @@ export function checkHeadingFormat(doc: ParsedDocument): FindingDraft[] {
   const found = doc.paragraphs.filter((p) => isHeadingCandidate(p.text) !== null);
   if (found.length === 0) return []; // already reported by checkStructureHeadings
 
-  const mismatched = found.filter(
-    (p) =>
-      !(
-        p.format.bold &&
-        p.format.caps &&
-        p.format.fontAscii === BODY_FONT &&
-        p.format.sizeHalfPt === HEADING_SIZE_HALF_PT_H1 &&
-        p.format.alignment === "both"
-      ),
-  );
+  const mismatched = found.filter((p) => {
+    const trimmed = p.text.trim();
+    const isAllCaps = p.format.caps || (/[A-Za-z]/.test(trimmed) && trimmed === trimmed.toUpperCase());
+    return !(
+      p.format.bold &&
+      isAllCaps &&
+      p.format.fontAscii === BODY_FONT &&
+      p.format.sizeHalfPt === HEADING_SIZE_HALF_PT_H1 &&
+      p.format.alignment === "both"
+    );
+  });
 
   if (mismatched.length === 0) return [];
 

@@ -34,13 +34,36 @@ const ALIGNMENTS: Record<string, ResolvedFormat["alignment"]> = {
   both: "both",
 };
 
-function applyRPr(base: ResolvedFormat, rPr: XmlNode | undefined): ResolvedFormat {
+export interface ThemeFonts {
+  major?: string;
+  minor?: string;
+}
+
+export function extractThemeFonts(themeXml: XmlNode): ThemeFonts {
+  const theme = child(themeXml, "a:theme");
+  const themeElements = child(theme, "a:themeElements");
+  const fontScheme = child(themeElements, "a:fontScheme");
+  const major = attr(child(child(fontScheme, "a:majorFont"), "a:latin"), "typeface");
+  const minor = attr(child(child(fontScheme, "a:minorFont"), "a:latin"), "typeface");
+  return { major, minor };
+}
+
+function applyRPr(base: ResolvedFormat, rPr: XmlNode | undefined, themeFonts?: ThemeFonts): ResolvedFormat {
   if (!rPr) return base;
   const next = { ...base };
 
   const rFonts = child(rPr, `${W_NS}rFonts`);
-  const ascii = attr(rFonts, "w:ascii");
-  if (ascii) next.fontAscii = ascii;
+  const ascii = attr(rFonts, "w:ascii") ?? attr(rFonts, "w:hAnsi");
+  if (ascii) {
+    next.fontAscii = ascii;
+  } else {
+    const themeRef = attr(rFonts, "w:asciiTheme") ?? attr(rFonts, "w:hAnsiTheme");
+    if (themeRef?.startsWith("major") && themeFonts?.major) {
+      next.fontAscii = themeFonts.major;
+    } else if (themeRef?.startsWith("minor") && themeFonts?.minor) {
+      next.fontAscii = themeFonts.minor;
+    }
+  }
 
   const sz = attr(child(rPr, `${W_NS}sz`), "w:val");
   if (sz) next.sizeHalfPt = parseInt(sz, 10);
@@ -82,9 +105,17 @@ export interface StyleDefinition {
 
 export class StyleTable {
   private styles = new Map<string, StyleDefinition>();
+  private defaultPPr?: XmlNode;
+  private defaultRPr?: XmlNode;
+  private themeFonts?: ThemeFonts;
 
-  constructor(stylesXml: XmlNode) {
+  constructor(stylesXml: XmlNode, themeFonts?: ThemeFonts) {
+    this.themeFonts = themeFonts;
     const stylesRoot = child(stylesXml, `${W_NS}styles`);
+    const docDefaults = child(stylesRoot, `${W_NS}docDefaults`);
+    this.defaultPPr = child(child(docDefaults, `${W_NS}pPrDefault`), `${W_NS}pPr`);
+    this.defaultRPr = child(child(docDefaults, `${W_NS}rPrDefault`), `${W_NS}rPr`);
+
     const styleNodes = (stylesRoot?.[`${W_NS}style`] as XmlNode[] | undefined) ?? [];
 
     for (const node of styleNodes) {
@@ -100,7 +131,7 @@ export class StyleTable {
     }
   }
 
-  /** Resolves a style's formatting by walking its basedOn chain from the root down. */
+  /** Resolves a style's formatting by walking its basedOn chain from docDefaults down. */
   resolve(styleId: string | null): ResolvedFormat {
     const chain: StyleDefinition[] = [];
     let current = styleId ? this.styles.get(styleId) : this.styles.get("Normal");
@@ -113,9 +144,11 @@ export class StyleTable {
     }
 
     let format: ResolvedFormat = { bold: false, italic: false, caps: false };
+    format = applyPPr(format, this.defaultPPr);
+    format = applyRPr(format, this.defaultRPr, this.themeFonts);
     for (const style of chain) {
       format = applyPPr(format, style.pPr);
-      format = applyRPr(format, style.rPr);
+      format = applyRPr(format, style.rPr, this.themeFonts);
     }
     return format;
   }
@@ -125,9 +158,11 @@ export function applyDirectParagraphFormat(
   base: ResolvedFormat,
   pPr: XmlNode | undefined,
   firstRunRPr: XmlNode | undefined,
+  themeFonts?: ThemeFonts,
 ): ResolvedFormat {
   let format = applyPPr(base, pPr);
-  format = applyRPr(format, firstRunRPr);
+  format = applyRPr(format, child(pPr, `${W_NS}rPr`), themeFonts);
+  format = applyRPr(format, firstRunRPr, themeFonts);
   return format;
 }
 

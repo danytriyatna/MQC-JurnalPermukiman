@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { XMLParser } from "fast-xml-parser";
 import { ParsedDocument, ParsedParagraph, SectionProps } from "./types";
-import { StyleTable, applyDirectParagraphFormat, child, attr } from "./styleResolver";
+import { StyleTable, ThemeFonts, applyDirectParagraphFormat, child, attr, extractThemeFonts } from "./styleResolver";
 
 const REPEATING_TAGS = new Set([
   "w:p",
@@ -40,15 +40,19 @@ export async function parseDocx(buffer: Buffer): Promise<ParsedDocument> {
   const documentXml = await documentXmlFile.async("string");
   const documentRoot = parser.parse(documentXml) as XmlNode;
 
+  const themeXmlFile = zip.file("word/theme/theme1.xml");
+  const themeXml = themeXmlFile ? await themeXmlFile.async("string") : null;
+  const themeFonts = themeXml ? extractThemeFonts(parser.parse(themeXml) as XmlNode) : undefined;
+
   const stylesXmlFile = zip.file("word/styles.xml");
   const stylesXml = stylesXmlFile ? await stylesXmlFile.async("string") : null;
-  const styleTable = new StyleTable(stylesXml ? (parser.parse(stylesXml) as XmlNode) : {});
+  const styleTable = new StyleTable(stylesXml ? (parser.parse(stylesXml) as XmlNode) : {}, themeFonts);
 
   const body = child(child(documentRoot, "w:document"), "w:body");
   const paragraphNodes = extractParagraphsInDocumentOrder(documentXml);
 
   const paragraphs: ParsedParagraph[] = paragraphNodes.map((node, index) =>
-    parseParagraph(node, index, styleTable),
+    parseParagraph(node, index, styleTable, themeFonts),
   );
 
   const sectPr = findSectPr(body);
@@ -172,20 +176,29 @@ function collectRuns(node: unknown, acc: XmlNode[] = []): XmlNode[] {
   return acc;
 }
 
-function parseParagraph(node: XmlNode, index: number, styleTable: StyleTable): ParsedParagraph {
+function runText(run: XmlNode): string {
+  return ((run["w:t"] as XmlNode[] | undefined) ?? [])
+    .map((t) => (typeof t === "string" ? t : (t as { "#text"?: string })["#text"] ?? ""))
+    .join("");
+}
+
+function parseParagraph(
+  node: XmlNode,
+  index: number,
+  styleTable: StyleTable,
+  themeFonts?: ThemeFonts,
+): ParsedParagraph {
   const pPr = child(node, "w:pPr");
   const styleId = attr(child(pPr, "w:pStyle"), "w:val") ?? null;
 
   const runs = collectRuns(node);
-  const firstRunRPr = runs.length > 0 ? child(runs[0], "w:rPr") : undefined;
+  const firstTextRun = runs.find((run) => runText(run).trim().length > 0) ?? runs[0];
+  const firstRunRPr = firstTextRun ? child(firstTextRun, "w:rPr") : undefined;
 
   const baseFormat = styleTable.resolve(styleId);
-  const format = applyDirectParagraphFormat(baseFormat, pPr, firstRunRPr);
+  const format = applyDirectParagraphFormat(baseFormat, pPr, firstRunRPr, themeFonts);
 
-  const text = runs
-    .flatMap((run) => (run["w:t"] as XmlNode[] | undefined) ?? [])
-    .map((t) => (typeof t === "string" ? t : (t as { "#text"?: string })["#text"] ?? ""))
-    .join("");
+  const text = runs.map(runText).join("");
 
   return { index, text, styleId, format };
 }
