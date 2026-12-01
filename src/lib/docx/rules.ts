@@ -712,7 +712,7 @@ export interface ParsedReference {
 // document's own title rather than a truncated surname (see the
 // looksLikeOrgOrTitle branch below).
 const INSTITUTIONAL_AUTHOR_KEYWORDS =
-  /\b(badan|kementerian|menteri|pemerintah|peraturan|permen|dinas|direktorat|instruksi|inpres|undang|SNI|BSN|LIPI|BNPB)\b/i;
+  /\b(badan|kementerian|menteri|pemerintah|peraturan|permen|dinas|direktorat|instruksi|inpres|undang|SNI|BSN|LIPI|BNPB|agency|organization|organisation|department|ministry|institute|association|council|commission|committee|authority|office|environment|industry|corporation|foundation|society|board|center|centre|university|WHO|EPA|ISO|ASTM|UNEP|EEA)\b/i;
 
 /**
  * Pulls author surnames + year out of an APA-formatted reference entry,

@@ -150,6 +150,10 @@ export class StyleTable {
       format = applyPPr(format, style.pPr);
       format = applyRPr(format, style.rPr, this.themeFonts);
     }
+    // OOXML/Word implicit default font size is 10pt (20 half-points) when w:sz is omitted.
+    if (format.sizeHalfPt === undefined) {
+      format.sizeHalfPt = 20;
+    }
     return format;
   }
 }
