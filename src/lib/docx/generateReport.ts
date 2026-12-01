@@ -106,8 +106,13 @@ function buildReportRows(findings: ReportFinding[]): ReportRow[] {
   // always-on "references-manual-review" reminder) are additional
   // human-review notes, not automated pass/fail results — show them too so
   // the report doesn't silently drop information the web UI displays.
+  const EXCLUDED_REPORT_RULE_IDS = new Set([
+    "references-manual-review",
+    "references-citation-breakdown",
+  ]);
+
   const extraRows: ReportRow[] = findings
-    .filter((f) => !catalogRuleIds.has(f.ruleId))
+    .filter((f) => !catalogRuleIds.has(f.ruleId) && !EXCLUDED_REPORT_RULE_IDS.has(f.ruleId))
     .map((f) => ({
       section: f.section,
       rule: f.location,
