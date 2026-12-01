@@ -231,11 +231,16 @@ export function checkBodyFont(doc: ParsedDocument): FindingDraft[] {
   }
 
   const mismatched = bodyParagraphs.filter(
-    (p) => p.format.fontAscii !== undefined && p.format.fontAscii !== BODY_FONT,
+    (p) =>
+      (p.format.fontAscii !== undefined && p.format.fontAscii !== BODY_FONT) ||
+      (p.format.sizeHalfPt !== undefined && p.format.sizeHalfPt !== BODY_SIZE_HALF_PT),
   );
   const ratio = mismatched.length / bodyParagraphs.length;
 
   if (ratio > 0.2) {
+    const sample = mismatched[0]?.format;
+    const actualFont = sample?.fontAscii ?? "tidak diketahui";
+    const actualSize = sample?.sizeHalfPt ? `, ${sample.sizeHalfPt / 2}pt` : "";
     return [
       {
         section: "structure_heading",
@@ -243,7 +248,7 @@ export function checkBodyFont(doc: ParsedDocument): FindingDraft[] {
         severity: "error",
         checkType: "automated",
         location: `${mismatched.length} dari ${bodyParagraphs.length} paragraf isi`,
-        currentValue: mismatched[0]?.format.fontAscii ?? "tidak diketahui",
+        currentValue: `${actualFont}${actualSize}`,
         expectedValue: `${BODY_FONT}, ${BODY_SIZE_HALF_PT / 2}pt`,
         suggestedFix: `Ubah font teks isi naskah menjadi ${BODY_FONT} ${BODY_SIZE_HALF_PT / 2}pt.`,
       },
@@ -961,7 +966,7 @@ export const AUTOMATED_RULE_CATALOG: RuleCatalogEntry[] = [
     ruleId: "page-margins",
     section: "structure_heading",
     label: "Margin halaman",
-    expectedValue: "Atas/kiri/kanan 25mm, bawah 20mm, header/footer sesuai template",
+    expectedValue: "Atas/kiri/kanan 25mm, bawah 25mm, header/footer 15mm",
   },
   {
     ruleId: "body-font",
