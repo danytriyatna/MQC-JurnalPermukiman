@@ -264,12 +264,15 @@ export function checkTitle(doc: ParsedDocument): FindingDraft[] {
   }
 
   const f = title.format;
+  const titleText = title.text.trim();
+  const isAllCaps = f.caps || (/[A-Za-z]/.test(titleText) && titleText === titleText.toUpperCase());
   const issues: string[] = [];
   if (f.fontAscii && f.fontAscii !== BODY_FONT) issues.push(`font ${f.fontAscii}`);
   if (!f.bold) issues.push("tidak bold");
   if (!f.italic) issues.push("tidak italic");
   if (f.sizeHalfPt && (f.sizeHalfPt < 26 || f.sizeHalfPt > 30)) issues.push(`ukuran ${f.sizeHalfPt / 2}pt`);
   if (f.alignment && f.alignment !== "center") issues.push(`rata ${f.alignment}`);
+  if (isAllCaps) issues.push("huruf kapital semua (ALL CAPS)");
 
   if (issues.length === 0) return [];
 

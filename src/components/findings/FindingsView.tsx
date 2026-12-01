@@ -114,8 +114,22 @@ export default function FindingsView({ findings }: { findings: FindingRowData[] 
     items: findings.filter((f) => f.section === section),
   })).filter((group) => group.items.length > 0);
 
+  const passedSections = SECTION_ORDER.filter(
+    (section) => !findings.some((f) => f.section === section),
+  );
+
   return (
     <div className="flex flex-col gap-4">
+      {passedSections.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-800">
+          <span className="font-semibold">Bagian terpenuhi:</span>
+          {passedSections.map((sec) => (
+            <Badge key={sec} variant="secondary" className="bg-emerald-100 text-emerald-800">
+              {SECTION_LABELS[sec]} ✓
+            </Badge>
+          ))}
+        </div>
+      )}
       {bySection.map((group) => (
         <Card key={group.section} className="overflow-hidden shadow-sm">
           <CardHeader className="border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
