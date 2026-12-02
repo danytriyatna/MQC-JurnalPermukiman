@@ -216,7 +216,7 @@ export default async function ManuscriptDetailPage({ params, searchParams }: Pag
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <div>
       <AppHeader />
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
         {isStaff ? (
           <Button
             asChild

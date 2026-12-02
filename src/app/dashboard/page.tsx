@@ -68,7 +68,7 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AppHeader />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 min-h-[calc(100vh-4rem)] pb-24">
+      <main className="mx-auto max-w-[1760px] px-4 py-6 sm:px-6 lg:px-8 min-h-[calc(100vh-4rem)] pb-24">
         <div className="mb-5">
           <h1 className="text-lg font-semibold text-slate-900">Riwayat Naskah</h1>
           <p className="mt-0.5 text-sm text-slate-500">
