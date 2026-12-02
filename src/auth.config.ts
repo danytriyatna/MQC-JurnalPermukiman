@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { MQC_AUTH_BASE_PATH } from "./lib/base-path";
 
 export function getAuthSecret(): string | undefined {
   const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
@@ -19,6 +20,7 @@ export function getSessionCookieName(): string {
 
 export function createBaseAuthConfig(): NextAuthConfig {
   return {
+    basePath: MQC_AUTH_BASE_PATH,
     secret: getAuthSecret(),
     trustHost: true,
     useSecureCookies: isSecureCookie(),

@@ -16,8 +16,15 @@ describe("MQC Same-Origin Widget Proxy (/api/widget-chat)", () => {
     });
 
     assert.deepEqual(targets, [
-      "http://jp-insight:3000/api/widget/chat",
-      "http://43.133.144.81:3001/api/widget/chat",
+      "http://jp-insight:3000/insight/api/widget/chat",
+      "http://43.133.144.81:3001/insight/api/widget/chat",
+    ]);
+
+    const subpathTargets = getJpInsightServerWidgetTargets({
+      JP_INSIGHT_PUBLIC_URL: "https://jurnalpermukiman.pu.go.id/insight",
+    });
+    assert.deepEqual(subpathTargets, [
+      "https://jurnalpermukiman.pu.go.id/insight/api/widget/chat",
     ]);
   });
 

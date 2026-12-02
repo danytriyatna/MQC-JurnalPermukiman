@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
+import { withMqcBasePath } from "@/lib/base-path";
 import { usePathname } from "next/navigation";
 
 function toggleWidgetDom(visible: boolean) {
@@ -27,7 +28,7 @@ export function WidgetLoader() {
       };
     }
 
-    fetch("/api/public-config", { cache: "no-store" })
+    fetch(withMqcBasePath("/api/public-config"), { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) return false;
         const data = (await res.json()) as { chatJpEnabled?: unknown };
@@ -51,8 +52,8 @@ export function WidgetLoader() {
 
   return (
     <Script
-      src="/jp-chat-widget.js?v=20261118_callout2"
-      data-endpoint="/api/widget-chat"
+      src={withMqcBasePath("/jp-chat-widget.js?v=20261118_callout2")}
+      data-endpoint={withMqcBasePath("/api/widget-chat")}
       strategy="afterInteractive"
     />
   );

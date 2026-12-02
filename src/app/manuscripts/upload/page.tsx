@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import AppHeader from "@/components/layout/AppHeader";
 import UploadForm from "@/components/upload/UploadForm";
 import { getStaffSession } from "@/lib/auth/guard";
+import { getOjsPublicUrl } from "@/lib/public-urls";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function UploadManuscriptPage() {
             </span>
           </div>
           <a
-            href="http://localhost/jurnalpermukiman/index.php/JP"
+            href={getOjsPublicUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-[#A0320A] transition-colors hover:underline"

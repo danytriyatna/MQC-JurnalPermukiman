@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 // It never helped in production either — it raises Next's own buffer limit,
 // not Vercel's ~4.5MB serverless function request-body cap.
 const nextConfig: NextConfig = {
+  basePath: "/mqc",
   poweredByHeader: false,
   async headers() {
     return [

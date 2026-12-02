@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withMqcBasePath } from "@/lib/base-path";
 import { ReferenceKind, ReferenceVerdict } from "@/lib/references/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -236,7 +237,7 @@ export default function ReferenceVerificationPanel({
   const tokenQuery = inspectionToken
     ? `?token=${encodeURIComponent(inspectionToken)}`
     : "";
-  const endpoint = `/api/manuscripts/${manuscriptId}/references${tokenQuery}`;
+  const endpoint = withMqcBasePath(`/api/manuscripts/${manuscriptId}/references${tokenQuery}`);
 
   const readBody = async (res: Response) => {
     // An error raised upstream of the route comes back as HTML, so parsing is

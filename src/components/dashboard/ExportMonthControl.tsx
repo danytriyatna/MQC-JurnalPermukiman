@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { withMqcBasePath } from "@/lib/base-path";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -42,9 +43,11 @@ export default function ExportMonthControl() {
   }, [currentYear]);
 
   const monthParam = `${selectedYear}-${selectedMonth}`;
-  const href = includeAllMonths
-    ? "/api/manuscripts/export"
-    : `/api/manuscripts/export?month=${monthParam}`;
+  const href = withMqcBasePath(
+    includeAllMonths
+      ? "/api/manuscripts/export"
+      : `/api/manuscripts/export?month=${monthParam}`
+  );
 
   return (
     <Card className="border-slate-200 bg-white shadow-none">

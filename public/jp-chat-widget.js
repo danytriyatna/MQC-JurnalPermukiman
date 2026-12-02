@@ -20,7 +20,7 @@
 
   const API_ENDPOINT =
     (currentScript && currentScript.getAttribute("data-endpoint")) ||
-    (window.location.port === "3001" ? "/api/widget/chat" : "http://localhost:3001/api/widget/chat");
+    (window.location.port === "3001" ? "/insight/api/widget/chat" : "http://localhost:3001/insight/api/widget/chat");
 
   const SCRIPT_SRC = currentScript && currentScript.src ? currentScript.src : "";
   const LOGO_URL = SCRIPT_SRC
@@ -1297,9 +1297,10 @@
         widgetOrigin = "";
       }
       if (!raw && s.source === "jp_insight_info" && widgetOrigin) {
-        raw = `${widgetOrigin}/panduan`;
+        raw = `${widgetOrigin}/insight/panduan`;
       } else if (typeof raw === "string" && raw.startsWith("/") && s.source === "jp_insight_info" && widgetOrigin) {
-        raw = `${widgetOrigin}${raw}`;
+        const cleanRaw = raw === "/insight" || raw.startsWith("/insight/") ? raw : `/insight${raw}`;
+        raw = `${widgetOrigin}${cleanRaw}`;
       }
       return safeUrl(raw);
     }

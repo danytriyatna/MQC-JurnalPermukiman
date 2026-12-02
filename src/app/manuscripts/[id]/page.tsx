@@ -18,6 +18,8 @@ import ReferenceVerificationPanel, {
 import { getStaffSession } from "@/lib/auth/guard";
 import { verifyInspectionToken } from "@/lib/auth/token";
 import { formatDateID } from "@/lib/status";
+import { withMqcBasePath } from "@/lib/base-path";
+import { getOjsPublicUrl } from "@/lib/public-urls";
 import { ManuscriptStatus } from "@/lib/types";
 import {
   db,
@@ -244,7 +246,7 @@ export default async function ManuscriptDetailPage({ params, searchParams }: Pag
             {manuscript.current_version_id && (
               <>
                 <DownloadActionButton
-                  href={`/api/manuscripts/${manuscript.id}/original${tokenQuery}`}
+                  href={withMqcBasePath(`/api/manuscripts/${manuscript.id}/original${tokenQuery}`)}
                   defaultFilename={currentVersionFileName || manuscript.original_file_name || "naskah-asli.docx"}
                   label="File Asli"
                   loadingLabel="Mengunduh…"
@@ -252,7 +254,7 @@ export default async function ManuscriptDetailPage({ params, searchParams }: Pag
                 />
                 {status !== "pending" && status !== "processing_failed" && (
                   <DownloadActionButton
-                    href={`/api/manuscripts/${manuscript.id}/report${tokenQuery}`}
+                    href={withMqcBasePath(`/api/manuscripts/${manuscript.id}/report${tokenQuery}`)}
                     defaultFilename={`Laporan - ${manuscript.title || "naskah"}.docx`}
                     label="Ekspor Laporan"
                     loadingLabel="Menyiapkan…"
@@ -356,7 +358,7 @@ export default async function ManuscriptDetailPage({ params, searchParams }: Pag
           </div>
           <div className="flex items-center gap-4">
             <a
-              href="http://localhost/jurnalpermukiman/index.php/JP"
+              href={getOjsPublicUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-[#A0320A] transition-colors hover:underline"

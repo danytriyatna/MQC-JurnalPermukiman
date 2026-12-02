@@ -6,6 +6,7 @@ import { getStaffSession } from "@/lib/auth/guard";
 import { db, manuscripts as manuscriptsTable, manuscriptVersions, users } from "@/db";
 import { desc, isNull, eq } from "drizzle-orm";
 import { Manuscript, ManuscriptStatus } from "@/lib/types";
+import { getJpInsightPublicUrl, getOjsPublicUrl, isChatJpEnabled } from "@/lib/public-urls";
 
 export const dynamic = "force-dynamic";
 
@@ -93,21 +94,23 @@ export default async function DashboardPage() {
           </div>
           <div className="flex items-center gap-4">
             <a
-              href="http://localhost/jurnalpermukiman/index.php/JP"
+              href={getOjsPublicUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-[#A0320A] transition-colors hover:underline"
             >
               Portal OJS ↗
             </a>
-            <a
-              href="http://localhost:3001"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-stone-600 transition-colors hover:text-[#0F2C59]"
-            >
-              JP-Insight ↗
-            </a>
+            {isChatJpEnabled() ? (
+              <a
+                href={getJpInsightPublicUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-stone-600 transition-colors hover:text-[#0F2C59]"
+              >
+                JP-Insight ↗
+              </a>
+            ) : null}
             <Link href="/manuscripts/upload" className="font-medium text-stone-600 transition-colors hover:text-[#A0320A]">
               Unggah Naskah
             </Link>

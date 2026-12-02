@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Manuscript, ManuscriptStatus } from "@/lib/types";
+import { withMqcBasePath } from "@/lib/base-path";
 import { formatDateID, initialsOf } from "@/lib/status";
 import DashboardStats from "./DashboardStats";
 import AnalyticsCharts from "./AnalyticsCharts";
@@ -158,7 +159,7 @@ export default function ManuscriptDashboard({ manuscripts }: { manuscripts: Manu
     setNotification(null);
 
     try {
-      const res = await fetch("/api/manuscripts/screen-batch", {
+      const res = await fetch(withMqcBasePath("/api/manuscripts/screen-batch"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ manuscriptIds: ids }),
@@ -247,7 +248,7 @@ export default function ManuscriptDashboard({ manuscripts }: { manuscripts: Manu
     setDeletingIds([manuscript.id]);
 
     try {
-      const res = await fetch(`/api/manuscripts/${manuscript.id}`, {
+      const res = await fetch(withMqcBasePath(`/api/manuscripts/${manuscript.id}`), {
         method: "DELETE",
       });
       const data = await res.json();
@@ -281,7 +282,7 @@ export default function ManuscriptDashboard({ manuscripts }: { manuscripts: Manu
     setDeletingIds(ids);
 
     try {
-      const res = await fetch("/api/manuscripts/delete-batch", {
+      const res = await fetch(withMqcBasePath("/api/manuscripts/delete-batch"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ manuscriptIds: ids }),

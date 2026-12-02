@@ -2,6 +2,7 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
+import { withMqcBasePath } from "@/lib/base-path";
 import { validateDocxUpload } from "@/lib/upload/validateFile";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,11 @@ export default function UploadForm({ manuscriptId }: { manuscriptId?: string }) 
 
       setPhase("screening");
 
-      const endpoint = manuscriptId
-        ? `/api/manuscripts/${manuscriptId}/revisions`
-        : "/api/manuscripts";
+      const endpoint = withMqcBasePath(
+        manuscriptId
+          ? `/api/manuscripts/${manuscriptId}/revisions`
+          : "/api/manuscripts"
+      );
 
       const res = await fetch(endpoint, {
         method: "POST",

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { withMqcBasePath } from "@/lib/base-path";
 
 export default function DeleteManuscriptButton({ manuscriptId }: { manuscriptId: string }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function DeleteManuscriptButton({ manuscriptId }: { manuscriptId:
 
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/manuscripts/${manuscriptId}`, { method: "DELETE" });
+      const res = await fetch(withMqcBasePath(`/api/manuscripts/${manuscriptId}`), { method: "DELETE" });
       if (!res.ok) {
         window.alert("Gagal menghapus naskah. Coba lagi.");
         setIsDeleting(false);

@@ -20,19 +20,29 @@ export function getOjsPublicUrl(): string {
   return process.env.OJS_PUBLIC_URL?.trim() || "http://localhost:8000/index.php/JP";
 }
 
+const JP_INSIGHT_BASE_PATH = "/insight";
+
+function normalizeJpInsightBaseUrl(raw?: string): string {
+  const clean = (raw?.trim() || "http://localhost:3001").replace(/\/+$/, "");
+  if (clean.endsWith(JP_INSIGHT_BASE_PATH)) {
+    return clean;
+  }
+  return `${clean}${JP_INSIGHT_BASE_PATH}`;
+}
+
 export function getJpInsightPublicUrl(): string {
-  return process.env.JP_INSIGHT_PUBLIC_URL?.trim() || "http://localhost:3001";
+  return normalizeJpInsightBaseUrl(process.env.JP_INSIGHT_PUBLIC_URL);
 }
 
 export function getJpInsightWidgetUrl(): string {
   const explicit = process.env.JP_INSIGHT_WIDGET_URL?.trim();
   if (explicit) return explicit;
-  return `${getJpInsightPublicUrl().replace(/\/+$/, "")}/api/widget/chat`;
+  return `${getJpInsightPublicUrl()}/api/widget/chat`;
 }
 
 /**
  * Daftar endpoint upstream JP-Insight yang dipanggil oleh server proxy MQC
- * (/api/widget-chat) agar browser tetap memakai koneksi same-origin sesuai CSP.
+ * (/mqc/api/widget-chat) agar browser tetap memakai koneksi same-origin sesuai CSP.
  */
 export function getJpInsightServerWidgetTargets(
   env: Record<string, string | undefined> = process.env,
@@ -56,11 +66,11 @@ export function getJpInsightServerWidgetTargets(
   const runningInDockerContainer =
     Boolean(env.DATABASE_URL?.includes("jp-pgvector")) || fs.existsSync("/.dockerenv");
   if (runningInDockerContainer) {
-    pushUnique("http://jp-insight:3000/api/widget/chat");
+    pushUnique(`http://jp-insight:3000${JP_INSIGHT_BASE_PATH}/api/widget/chat`);
   }
 
-  const publicBase = env.JP_INSIGHT_PUBLIC_URL?.trim() || "http://localhost:3001";
-  pushUnique(`${publicBase.replace(/\/+$/, "")}/api/widget/chat`);
+  const publicBase = normalizeJpInsightBaseUrl(env.JP_INSIGHT_PUBLIC_URL);
+  pushUnique(`${publicBase}/api/widget/chat`);
 
   return targets;
 }

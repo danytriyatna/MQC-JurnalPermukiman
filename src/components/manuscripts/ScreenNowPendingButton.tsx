@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { withMqcBasePath } from "@/lib/base-path";
 import UnassignedEditorModal, { UnassignedEditorDetails } from "./UnassignedEditorModal";
 
 interface ScreenNowPendingButtonProps {
@@ -27,7 +28,7 @@ export default function ScreenNowPendingButton({
   const handleScreen = async () => {
     setIsScreening(true);
     try {
-      const res = await fetch("/api/manuscripts/screen-batch", {
+      const res = await fetch(withMqcBasePath("/api/manuscripts/screen-batch"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ manuscriptIds: [manuscriptId] }),
