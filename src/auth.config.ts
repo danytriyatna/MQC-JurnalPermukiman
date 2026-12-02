@@ -29,7 +29,7 @@ export function createBaseAuthConfig(): NextAuthConfig {
       maxAge: 60 * 60 * 24 * 7,
     },
     pages: {
-      signIn: "/login",
+      signIn: "/mqc/login",
     },
     providers: [],
     callbacks: {
