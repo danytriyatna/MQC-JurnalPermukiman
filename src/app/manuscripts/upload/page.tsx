@@ -15,7 +15,7 @@ export default async function UploadManuscriptPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <div>
         <AppHeader />
-        <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <main className="mx-auto max-w-[1760px] px-4 py-6 sm:px-6 lg:px-8">
           <div className="mb-5">
             <h1 className="text-lg font-semibold text-slate-900">Unggah Naskah</h1>
             <p className="mt-0.5 text-sm text-slate-500">
