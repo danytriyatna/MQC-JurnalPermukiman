@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getStaffSession } from "@/lib/auth/guard";
+import { withMqcBasePath } from "@/lib/base-path";
 import AccountMenu from "./AccountMenu";
 
 export default async function AppHeader() {
@@ -14,7 +15,7 @@ export default async function AppHeader() {
         <Link href="/dashboard" className="flex items-center gap-3 rounded-lg transition-opacity duration-150 hover:opacity-90">
           <div className="flex h-9 items-center rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-black/10 shrink-0">
             <Image
-              src="/kemenpu_pill_clean.png"
+              src={withMqcBasePath("/kemenpu_pill_clean.png")}
               alt="Kementerian Pekerjaan Umum"
               width={136}
               height={32}

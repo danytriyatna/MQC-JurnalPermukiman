@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 // not Vercel's ~4.5MB serverless function request-body cap.
 const nextConfig: NextConfig = {
   basePath: "/mqc",
+  images: { unoptimized: true },
   poweredByHeader: false,
   async headers() {
     return [
